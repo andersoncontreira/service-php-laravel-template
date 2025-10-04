@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "ecommerce-database.fullname" . }}
+  labels:
+    app: {{ include "ecommerce-database.fullname" . }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ include "ecommerce-database.fullname" . }}
+  template:
+    metadata:
+      name: {{ include "ecommerce-database.fullname" . }}
+      labels:
+        app: {{ include "ecommerce-database.fullname" . }}
+    spec:
+      containers:
+        - name: {{ include "ecommerce-database.fullname" . }}
+          image: mysql:8
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ecommerce-database.fullname" . }}-secret
+                  key: mysql-root-password
+            - name: MYSQL_HEALTHCHECK_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "ecommerce-database.fullname" . }}-secret
+                  key: mysql-healthcheck-password
+          volumeMounts:
+            - mountPath: /var/lib/mysql
+              name: mysql-storage
+          ports:
+            - name: {{ include "ecommerce-database.fullname" . }}
+              containerPort: 3306
+              protocol: TCP
+          resources:
+            limits:
+              cpu: 500m
+              memory: 1Gi
+            requests:
+              cpu: 500m
+              memory: 1Gi
+      restartPolicy: Always
+      volumes:
+        - name: mysql-storage
+          persistentVolumeClaim:
+            claimName: {{include "ecommerce-database.fullname" . }}-pvc

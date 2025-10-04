@@ -1,0 +1,21 @@
+1. Get the MySQL root password:
+   kubectl get secret --namespace {{ .Release.Namespace }} {{ template "ecommerce-database.name" . }}-redis -o jsonpath="{.data.mysql-root-password}" | base64 --decode; echo
+
+2. Connect to MySQL from within the cluster:
+   kubectl run mysql-client --rm --tty -i --restart='Never' --image mysql:8 --namespace {{ .Release.Namespace }} --command -- mysql -h {{ template "ecommerce-database.name" . }} -p
+
+3. Expose MySQL externally (for testing purposes):
+   kubectl port-forward svc/{{ template "ecommerce-database.name" . }} 3306:3306 -n {{ .Release.Namespace }}
+
+4. Internal connection details:
+   Host: {{ template "ecommerce-database.name" . }}.{{ .Release.Namespace }}.svc.cluster.local
+   Port: 3306
+
+   Or:
+   "{{ template "ecommerce-database.name" . }}:3306";
+
+5. PVCs used for persistence:
+   kubectl get pvc -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+
+    **WARNING:** Do not expose MySQL publicly without proper security measures.
+
