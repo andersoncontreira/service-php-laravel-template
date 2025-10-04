@@ -1,0 +1,11 @@
+apiVersion: skaffold/v4beta6
+kind: Config
+metadata:
+  name: ecommerce
+build:
+  artifacts:
+    - &customer-service-artifact
+      image: customer-service-php
+      context: services/customer-service
+      docker:
+        dockerfile: ./docker/php/Dockerfile
